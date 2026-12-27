@@ -1,0 +1,71 @@
+name: Validate Skill
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate frontmatter, license, links, SVG, and Pages build
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, xml.etree.ElementTree as ET
+
+          root = pathlib.Path(".")
+          skill_dir = root / "skills" / "cross-platform-updater"
+          skill_md = skill_dir / "SKILL.md"
+          assert skill_md.is_file(), f"Missing {skill_md}"
+
+          text = skill_md.read_text(encoding="utf-8")
+          lines = text.splitlines()
+          assert len(lines) <= 400, f"SKILL.md too long: {len(lines)} lines"
+
+          m = re.match(r"^---\r?\n(.*?)\r?\n---\r?\n", text, re.DOTALL)
+          assert m, "SKILL.md missing YAML frontmatter"
+          fm = m.group(1)
+
+          name_m = re.search(r"^name:\s*(\S+)\s*$", fm, re.MULTILINE)
+          assert name_m and name_m.group(1) == skill_dir.name, "Frontmatter name must match directory name"
+
+          lic_m = re.search(r"^license:\s*Apache-2\.0\s*$", fm, re.MULTILINE)
+          assert lic_m, "Frontmatter license must be Apache-2.0"
+
+          desc_m = re.search(r"^description:\s*(?:>-\s*\n((?:  .*\n?)+)|(.+))$", fm, re.MULTILINE)
+          assert desc_m, "Frontmatter missing description"
+          desc = (desc_m.group(1) or desc_m.group(2)).strip()
+          assert 0 < len(desc) <= 1024, f"Description length out of bounds: {len(desc)}"
+
+          for req in ["LICENSE", "NOTICE", "CODE_OF_CONDUCT.md", "SECURITY.md", "CONTRIBUTING.md"]:
+              assert (root / req).is_file(), f"Missing {req}"
+          assert "Apache License" in (root / "LICENSE").read_text(encoding="utf-8")
+
+          md_files = [
+              root / "README.md",
+              root / "CONTRIBUTING.md",
+              root / "CODE_OF_CONDUCT.md",
+              root / "SECURITY.md",
+              skill_md,
+              *sorted((skill_dir / "references").glob("*.md")),
+          ]
+          link_re = re.compile(r"\]\((\./[^)#]+)")
+          for f in md_files:
+              content = f.read_text(encoding="utf-8")
+              for target in link_re.findall(content):
+                  resolved = (f.parent / target).resolve()
+                  assert resolved.exists(), f"Broken link in {f}: {target} -> {resolved}"
+
+          ET.parse(root / "assets" / "banner.svg")
+          print("Validation passed!")
+          PY
+          python3 scripts/build_docs.py --out _site
