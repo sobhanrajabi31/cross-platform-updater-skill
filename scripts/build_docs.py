@@ -439,9 +439,29 @@ def build_site(out_dir: pathlib.Path) -> None:
 
     /* Interactive cutaway rig */
     .rig {{
+      position: relative;
       background: var(--sheet);
       border: 1px solid var(--rule);
       padding: 20px 22px 22px;
+    }}
+    .rig-hand-arrow {{
+      position: absolute;
+      left: calc(100% + 4px);
+      top: 12px;
+      height: calc(100% - 24px);
+      width: auto;
+      pointer-events: none;
+      overflow: visible;
+      transition: opacity 0.35s ease;
+    }}
+    .rig-hand-arrow.used {{
+      opacity: 0.32;
+    }}
+    @media (min-width: 961px) and (max-width: 1360px) {{
+      .rig {{ margin-right: 68px; }}
+    }}
+    @media (max-width: 960px) {{
+      .rig-hand-arrow {{ display: none; }}
     }}
     .rig-head {{
       display: flex;
@@ -1170,6 +1190,24 @@ def build_site(out_dir: pathlib.Path) -> None:
             <span class="status-dot" aria-hidden="true"></span>
             <span id="rig-status-text">Interactive demo: press <button class="inline-trigger" type="button" data-run="healthy">Run healthy update</button> or <button class="inline-trigger fault" type="button" data-run="crash">Simulate crash</button> to step through the handoff.</span>
           </div>
+
+          <svg class="rig-hand-arrow" id="rig-hand-arrow" viewBox="0 0 92 372" preserveAspectRatio="xMinYMid meet" aria-hidden="true">
+            <defs>
+              <filter id="sketch-ink" x="-15%" y="-8%" width="130%" height="116%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="2" seed="11" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.65" xChannelSelector="R" yChannelSelector="G"/>
+              </filter>
+            </defs>
+            <g filter="url(#sketch-ink)">
+              <!-- Offset hand-colored marker fill (single clean cobalt, Risograph style) -->
+              <path transform="translate(3, 2)"
+                    d="M 8 345 C 50 335, 73 274, 73 186 C 73 98, 56 44, 31 28 L 36 14 L 8 23 L 28 45 L 27 36 C 48 52, 62 104, 62 186 C 62 268, 41 324, 6 336 Z"
+                    fill="var(--cobalt)" opacity="0.82"/>
+              <!-- Crisp single-pass fine-liner ink outline -->
+              <path d="M 8 345 C 50 335, 73 274, 73 186 C 73 98, 56 44, 31 28 L 36 14 L 8 23 L 28 45 L 27 36 C 48 52, 62 104, 62 186 C 62 268, 41 324, 6 336 Z"
+                    fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          </svg>
         </div>
       </div>
     </section>
@@ -1374,6 +1412,8 @@ def build_site(out_dir: pathlib.Path) -> None:
 
     function runSequence(isCrash) {{
       if (simTimer) clearInterval(simTimer);
+      const handArrow = document.getElementById('rig-hand-arrow');
+      if (handArrow) handArrow.classList.add('used');
       btnHealthy.classList.toggle('active', !isCrash);
       btnCrash.classList.toggle('fault-active', isCrash);
 
