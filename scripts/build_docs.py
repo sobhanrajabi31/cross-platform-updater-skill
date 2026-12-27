@@ -829,6 +829,37 @@ def build_site(out_dir: pathlib.Path) -> None:
       overflow: hidden;
       text-overflow: ellipsis;
     }}
+    .term-actions {{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }}
+    .shell-switch {{
+      display: inline-flex;
+      border: 1px solid var(--term-border);
+    }}
+    .shell-switch[hidden] {{
+      display: none !important;
+    }}
+    .shell-btn {{
+      padding: 4px 8px;
+      border: none;
+      background: transparent;
+      color: var(--term-muted);
+      font-family: var(--font-body);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }}
+    .shell-btn + .shell-btn {{
+      border-left: 1px solid var(--term-border);
+    }}
+    .shell-btn.active {{
+      background: var(--term-border);
+      color: var(--term-ink);
+    }}
     .term-copy {{
       flex: 0 0 auto;
       padding: 4px 10px;
@@ -1038,6 +1069,7 @@ def build_site(out_dir: pathlib.Path) -> None:
       .hero h1 {{ max-width: none; }}
       .hero-actions {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }}
       .hero-actions .btn {{ min-height: 44px; padding: 10px 12px; }}
+      .term-head {{ flex-wrap: wrap; padding: 6px 12px; }}
       .term-body {{ padding: 0 14px; -webkit-overflow-scrolling: touch; }}
     }}
     @media (max-width: 380px) {{
@@ -1240,23 +1272,29 @@ def build_site(out_dir: pathlib.Path) -> None:
         <p class="section-lead">Works with the open Agent Skills specification. Pick your tool and copy the command.</p>
 
         <div class="install-tabs" role="tablist" aria-label="Agent installation options">
-          <button class="install-tab active" role="tab" aria-selected="true" data-target="registry: skills.sh" data-cmd="npx skills add sobhanrajabi31/cross-platform-updater-skill" data-note="Installs directly from GitHub and stays in sync on every push.">npx skills</button>
-          <button class="install-tab" role="tab" aria-selected="false" data-target=".agents/skills/cross-platform-updater" data-cmd="git clone {REPO_URL}.git && cp -r cross-platform-updater-skill/skills/cross-platform-updater .agents/skills/" data-note="Workspace install path for Antigravity. Global path: ~/.gemini/config/skills/cross-platform-updater">Antigravity</button>
-          <button class="install-tab" role="tab" aria-selected="false" data-target=".claude/skills/cross-platform-updater" data-cmd="git clone {REPO_URL}.git && cp -r cross-platform-updater-skill/skills/cross-platform-updater .claude/skills/" data-note="Workspace install path for Claude Code. Global path: ~/.claude/skills/cross-platform-updater">Claude Code</button>
-          <button class="install-tab" role="tab" aria-selected="false" data-target=".cursor/skills/cross-platform-updater" data-cmd="git clone {REPO_URL}.git && cp -r cross-platform-updater-skill/skills/cross-platform-updater .cursor/skills/" data-note="Workspace install path for Cursor. Global path: ~/.cursor/skills/cross-platform-updater">Cursor</button>
-          <button class="install-tab" role="tab" aria-selected="false" data-target="~/.agents/skills/cross-platform-updater" data-cmd="git clone {REPO_URL}.git && cp -r cross-platform-updater-skill/skills/cross-platform-updater ~/.agents/skills/" data-note="Global open-spec install path for Codex and compatible CLI agents.">Codex</button>
+          <button class="install-tab active" role="tab" aria-selected="true" data-target="registry: skills.sh" data-cmd-unix="npx skills add sobhanrajabi31/cross-platform-updater-skill" data-note="Installs directly from GitHub on Windows, macOS, and Linux (requires Node.js).">npx skills</button>
+          <button class="install-tab" role="tab" aria-selected="false" data-target=".agents/skills/cross-platform-updater" data-cmd-unix="git clone {REPO_URL}.git && mkdir -p .agents/skills && cp -R cross-platform-updater-skill/skills/cross-platform-updater .agents/skills/" data-cmd-win="git clone {REPO_URL}.git; New-Item -ItemType Directory -Force .agents\\skills | Out-Null; Copy-Item -Recurse -Force cross-platform-updater-skill\\skills\\cross-platform-updater .agents\\skills\\" data-note="Workspace install path for Antigravity. Global path: ~/.gemini/config/skills/cross-platform-updater">Antigravity</button>
+          <button class="install-tab" role="tab" aria-selected="false" data-target=".claude/skills/cross-platform-updater" data-cmd-unix="git clone {REPO_URL}.git && mkdir -p .claude/skills && cp -R cross-platform-updater-skill/skills/cross-platform-updater .claude/skills/" data-cmd-win="git clone {REPO_URL}.git; New-Item -ItemType Directory -Force .claude\\skills | Out-Null; Copy-Item -Recurse -Force cross-platform-updater-skill\\skills\\cross-platform-updater .claude\\skills\\" data-note="Workspace install path for Claude Code. Global path: ~/.claude/skills/cross-platform-updater">Claude Code</button>
+          <button class="install-tab" role="tab" aria-selected="false" data-target=".cursor/skills/cross-platform-updater" data-cmd-unix="git clone {REPO_URL}.git && mkdir -p .cursor/skills && cp -R cross-platform-updater-skill/skills/cross-platform-updater .cursor/skills/" data-cmd-win="git clone {REPO_URL}.git; New-Item -ItemType Directory -Force .cursor\\skills | Out-Null; Copy-Item -Recurse -Force cross-platform-updater-skill\\skills\\cross-platform-updater .cursor\\skills\\" data-note="Workspace install path for Cursor. Global path: ~/.cursor/skills/cross-platform-updater">Cursor</button>
+          <button class="install-tab" role="tab" aria-selected="false" data-target="~/.agents/skills/cross-platform-updater" data-cmd-unix="git clone {REPO_URL}.git && mkdir -p ~/.agents/skills && cp -R cross-platform-updater-skill/skills/cross-platform-updater ~/.agents/skills/" data-cmd-win='git clone {REPO_URL}.git; New-Item -ItemType Directory -Force "$HOME\\.agents\\skills" | Out-Null; Copy-Item -Recurse -Force cross-platform-updater-skill\\skills\\cross-platform-updater "$HOME\\.agents\\skills\\"' data-note="Global open-spec install path for Codex and compatible CLI agents.">Codex</button>
         </div>
         <div class="term-box">
           <div class="term-head">
             <span class="term-target" id="install-target">registry: skills.sh</span>
-            <button class="term-copy" id="copy-btn" type="button">Copy command</button>
+            <div class="term-actions">
+              <div class="shell-switch" id="shell-switch" hidden role="group" aria-label="Operating system">
+                <button class="shell-btn" type="button" data-os="unix">macOS / Linux</button>
+                <button class="shell-btn" type="button" data-os="win">Windows</button>
+              </div>
+              <button class="term-copy" id="copy-btn" type="button">Copy command</button>
+            </div>
           </div>
           <div class="term-body">
-            <span class="term-prompt" aria-hidden="true">$</span>
+            <span class="term-prompt" id="term-prompt" aria-hidden="true">$</span>
             <code id="install-cmd">npx skills add sobhanrajabi31/cross-platform-updater-skill</code>
           </div>
         </div>
-        <p class="install-note" id="install-note">Installs directly from GitHub and stays in sync on every push.</p>
+        <p class="install-note" id="install-note">Installs directly from GitHub on Windows, macOS, and Linux (requires Node.js).</p>
 
         <h3 class="spec-heading">Specification files on GitHub</h3>
         <div class="spec-table">
@@ -1376,21 +1414,43 @@ def build_site(out_dir: pathlib.Path) -> None:
       el.addEventListener('click', () => runSequence(el.dataset.run === 'crash'));
     }});
 
-    // Install switcher
+    // Install switcher with automatic OS detection (macOS/Linux POSIX & Windows PowerShell)
     const tabs = document.querySelectorAll('.install-tab');
     const targetEl = document.getElementById('install-target');
     const cmdEl = document.getElementById('install-cmd');
+    const promptEl = document.getElementById('term-prompt');
     const noteEl = document.getElementById('install-note');
+    const shellSwitch = document.getElementById('shell-switch');
+    const shellBtns = document.querySelectorAll('.shell-btn');
     const copyBtn = document.getElementById('copy-btn');
+    let currentOs = /Win/i.test(navigator.userAgent || '') ? 'win' : 'unix';
+    let activeTab = document.querySelector('.install-tab.active');
+
+    function renderInstallCommand() {{
+      if (!activeTab) return;
+      const hasWin = Boolean(activeTab.dataset.cmdWin);
+      shellSwitch.hidden = !hasWin;
+      shellBtns.forEach(b => b.classList.toggle('active', b.dataset.os === currentOs));
+      const useWin = hasWin && currentOs === 'win';
+      cmdEl.textContent = useWin ? activeTab.dataset.cmdWin : activeTab.dataset.cmdUnix;
+      promptEl.textContent = useWin ? 'PS>' : '$';
+      targetEl.textContent = activeTab.dataset.target;
+      noteEl.textContent = activeTab.dataset.note;
+      copyBtn.textContent = 'Copy command';
+    }}
+
     tabs.forEach(tab => tab.addEventListener('click', () => {{
       tabs.forEach(t => {{ t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); }});
       tab.classList.add('active');
       tab.setAttribute('aria-selected', 'true');
-      targetEl.textContent = tab.dataset.target;
-      cmdEl.textContent = tab.dataset.cmd;
-      noteEl.textContent = tab.dataset.note;
-      copyBtn.textContent = 'Copy command';
+      activeTab = tab;
+      renderInstallCommand();
     }}));
+    shellBtns.forEach(btn => btn.addEventListener('click', () => {{
+      currentOs = btn.dataset.os;
+      renderInstallCommand();
+    }}));
+    renderInstallCommand();
     copyBtn.addEventListener('click', async () => {{
       try {{
         await navigator.clipboard.writeText(cmdEl.textContent);

@@ -89,9 +89,14 @@ Copy `skills/cross-platform-updater` into your agent's skills directory:
 | **Cursor** | `.cursor/skills/cross-platform-updater` | `~/.cursor/skills/cross-platform-updater` |
 | **Codex / Open Spec** | `.agents/skills/cross-platform-updater` | `~/.agents/skills/cross-platform-updater` |
 
+**macOS / Linux (Bash / zsh):**
 ```bash
-git clone https://github.com/sobhanrajabi31/cross-platform-updater-skill.git
-cp -r cross-platform-updater-skill/skills/cross-platform-updater .agents/skills/
+git clone https://github.com/sobhanrajabi31/cross-platform-updater-skill.git && mkdir -p .agents/skills && cp -R cross-platform-updater-skill/skills/cross-platform-updater .agents/skills/
+```
+
+**Windows (PowerShell):**
+```powershell
+git clone https://github.com/sobhanrajabi31/cross-platform-updater-skill.git; New-Item -ItemType Directory -Force .agents\skills | Out-Null; Copy-Item -Recurse -Force cross-platform-updater-skill\skills\cross-platform-updater .agents\skills\
 ```
 
 ---
