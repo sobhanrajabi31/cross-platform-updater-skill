@@ -9,7 +9,6 @@
   <a href="./LICENSE"><img src="https://img.shields.io/badge/LICENSE-Apache--2.0-3fb950?style=for-the-badge" alt="Apache-2.0 License" /></a>
   <img src="https://img.shields.io/badge/SPEC-Agent%20Skills-79c0ff?style=for-the-badge" alt="Agent Skills Spec" />
   <a href="https://sobhanrajabi31.github.io/cross-platform-updater-skill/"><img src="https://img.shields.io/badge/DOCS-Live%20Site-21262d?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Live Docs" /></a>
-  <a href="https://github.com/sobhanrajabi31/cross-platform-updater-skill/actions/workflows/validate-skill.yml"><img src="https://img.shields.io/github/actions/workflow/status/sobhanrajabi31/cross-platform-updater-skill/validate-skill.yml?branch=main&style=for-the-badge&label=VALIDATE" alt="Validate Workflow" /></a>
 </p>
 
 <p>
@@ -19,6 +18,7 @@
 </p>
 
 <p>
+  <a href="https://github.com/sobhanrajabi31/cross-platform-updater-skill/actions/workflows/validate-skill.yml"><img src="https://github.com/sobhanrajabi31/cross-platform-updater-skill/actions/workflows/validate-skill.yml/badge.svg?branch=main" alt="Validate Skill" /></a>
   <img src="https://img.shields.io/badge/Antigravity-1f2937?style=flat-square" alt="Antigravity" />
   <img src="https://img.shields.io/badge/Claude%20Code-d97757?style=flat-square&logo=claude&logoColor=white" alt="Claude Code" />
   <img src="https://img.shields.io/badge/Cursor-111827?style=flat-square&logo=cursor&logoColor=white" alt="Cursor" />
