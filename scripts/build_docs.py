@@ -1920,7 +1920,7 @@ def build_site(out_dir: pathlib.Path) -> None:
       outD.textContent = decision;
       outK.textContent = fmtKey(local);
       outF.textContent = locked
-        ? 'All rollbacks omitted (lock_rollback=true)'
+        ? 'Downgrades blocked (lock_rollback=true)'
         : (floor ? `Blocked below ${{floor.raw}} ${{fmtKey(floor)}}` : 'No floor configured');
     }}
     ['s-local', 's-off', 's-pre', 's-min', 's-lock', 's-locked'].forEach(id => {{

@@ -33,6 +33,6 @@ Never rely solely on raw `/proc/<pid>` existence or a simple PID check — opera
 
 | Concern | Default Scope | Adaptation Needed When... |
 | :--- | :--- | :--- |
-| **Install Permissions** | Portable / user-writable directories | App installs under `Program Files`, `/Applications`, or `/usr/local/bin` → requires a dedicated elevation flow (UAC / `osascript` / `pkexec` or a privileged helper service) |
+| **Install Permissions** | Portable / user-writable directories | App installs under `Program Files`, `/Applications`, or `/usr/local/bin` → requires an OS-native elevation flow (e.g., UAC / `osascript` / `pkexec`), implemented **only** when explicitly requested and approved by the project owner in Phase 0; never install or modify system services automatically |
 | **Binary Layout** | Two-binary static/single-file swap | App is multi-file (DLLs, Electron, asset directories) → use **directory-level or manifest-based replacement** with cleanup of obsolete files from the previous version |
 | **OS Code Signing (Optional)** | Ed25519 update verification only | Production distribution → macOS Gatekeeper/TCC stability benefits from **Apple Developer ID + Notarization**; Windows SmartScreen/Defender trust benefits from **Authenticode signing** |

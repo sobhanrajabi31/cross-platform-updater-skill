@@ -17,15 +17,17 @@ Release pipeline requirements ensuring every published archive is verifiable, si
 
 ---
 
-## Safe Post-Publish Pre-Release Cleanup
-When publishing an **official** `v<VERSION>` release:
+## Optional Post-Publish Pre-Release Cleanup (Irreversible)
+> **Irreversible Remote Action:** Deleting remote GitHub Releases and Git tags permanently removes those release records and attached assets from the remote repository and cannot be automatically undone. Only enable this step when the repository owner explicitly opts in during Phase 0 (otherwise retain pre-release history or support a dry-run mode).
+
+When publishing an **official** `v<VERSION>` release with cleanup explicitly enabled:
 1. Publish `v<VERSION>` with its verified archives, `SHA256SUMS.txt`, `SHA256SUMS.txt.sig`, and `Rollback-Lock` stamp **first**.
-2. **Immediately AFTER** the official release publishes successfully (**never before**), delete pre-releases and their Git tags in the half-open interval:
+2. **Immediately AFTER** the official release publishes and verifies successfully (**never before**), remove obsolete pre-releases and their Git tags in the half-open interval:
    ```text
    (prev_official, target_ver]
    ```
    For example, after `v0.5.1` publishes cleanly (with `prev_official = v0.5.0`), remove `v0.5.1-test.1`, `v0.5.1-test.2`, etc.
-3. If the official publish step fails for any reason, leave all existing pre-releases and tags intact.
+3. If the official publish step fails for any reason, abort cleanup and leave all existing pre-releases and tags intact.
 
 ---
 

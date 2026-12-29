@@ -64,4 +64,4 @@ Evaluate in strict priority order:
   - Compiled `min_rollback_version`
   - Any `Rollback-Lock` tags from applicable evaluated releases (including the `/releases/latest` fallback when triggered)
 - **Non-leakage check:** If `v0.5.1` carries ``Rollback-Lock: `v0.5.1` ``, its order key is `(0, 5, 1, true, 0)` — strictly greater than `v0.5.1-test.2` `(0, 5, 1, false, 2)`, so it does not falsely block or leak onto pre-release ordering.
-- When `lock_rollback == true` or a candidate target is strictly below `effective_floor`, **silently omit** all rollback options from the returned decision/UI.
+- When `lock_rollback == true` or a candidate target is strictly below `effective_floor`, **disallow rollback** by excluding ineligible versions from actionable downgrade options and transparently reporting the active rollback floor (`min_rollback_version` / data-compatibility lock) if the user inspects or requests a downgrade.

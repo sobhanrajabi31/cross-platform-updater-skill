@@ -37,7 +37,7 @@ Focus strictly on architecture, backend logic, IPC, security, file replacement, 
    - GitHub repo slug and release asset naming pattern
    - Current version and `min_rollback_version`
    - `max_asset_mb` limit (default `100`, range `10..=2048`)
-   - Ed25519 public key and CI signing secret name (default `UPDATER_SIGNING_KEY`)
+   - Ed25519 public key, CI signing secret name (default `UPDATER_SIGNING_KEY`), and whether to opt into irreversible post-publish pre-release/tag cleanup
    - IPC transport choice (**Option A**: Named Pipe / Unix Domain Socket, or **Option B**: ephemeral loopback TCP `127.0.0.1:0`)
    - UI integration points (where to surface check/download/restart actions)
 4. **Stop and wait** for the user's answers and explicit confirmation before making any changes.
@@ -61,10 +61,10 @@ Focus strictly on architecture, backend logic, IPC, security, file replacement, 
    - Compile `lock_rollback` (`bool`) and `min_rollback_version` into both binaries (zero disk lock files).
    - Stamp ``Rollback-Lock: `v<effective_lock>` `` into every GitHub Release.
    - Compute `effective_floor` using full 5-tuple SemVer order keys `(major, minor, patch, !is_pre, pre_num)` so an official lock never leaks onto an earlier pre-release of the same `X.Y.Z`.
-   - Silently omit rollback options when locked or below floor.
+   - Enforce rollback policy transparently: disallow downgrades when locked or below `effective_floor`, exclude ineligible versions from actionable rollback choices, and clearly report the active rollback floor (data/schema compatibility lock) when rollback is queried or requested.
 5. **Health-Check Auto-Rollback & CI Automation:**
    - In `--silent` mode, keep `.old` until the relaunched binary stays alive **and** answers IPC `PING`/`PONG` for `1.5s` within a `10s` timeout; otherwise kill, roll back `.old` → target, relaunch healthy version, and leave `version.txt` untouched.
-   - In CI, sign `SHA256SUMS.txt` on every release and late macOS asset attachment, and delete pre-releases/tags in `(prev_official, target_ver]` **only after** the official `v<VERSION>` release publishes successfully.
+   - In CI, sign `SHA256SUMS.txt` on every release and late macOS asset attachment. Optionally (only if explicitly enabled by the maintainer in Phase 0), clean up obsolete pre-releases/tags in `(prev_official, target_ver]` **only after** the official `v<VERSION>` release publishes successfully — explicitly documenting that deleting remote releases and Git tags is **irreversible** and permanently removes those remote release records.
 
 ---
 
