@@ -52,6 +52,7 @@ jobs:
 
           md_files = [
               root / "README.md",
+              root / "README.fa.md",
               root / "CONTRIBUTING.md",
               root / "CODE_OF_CONDUCT.md",
               root / "SECURITY.md",

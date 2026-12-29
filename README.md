@@ -37,6 +37,10 @@
   <a href="./SECURITY.md">🔒 Security Policy</a>
 </p>
 
+<p>
+  <strong>English</strong> · <a href="./README.fa.md">فارسی</a>
+</p>
+
 </div>
 
 ---

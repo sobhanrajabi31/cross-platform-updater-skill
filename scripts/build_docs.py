@@ -81,12 +81,6 @@ def build_site(out_dir: pathlib.Path) -> None:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cross-Platform Updater Skill</title>
   <meta name="description" content="Agent Skill for building secure, cross-platform binary self-updaters with Ed25519 signing, multi-channel SemVer, rollback locks, and automatic crash recovery.">
-  <div class="crash-meter" id="crash-meter" aria-hidden="true"></div>
-  <canvas class="crash-canvas" id="crash-canvas" aria-hidden="true"></canvas>
-  <div class="rollback-overlay" id="rollback-overlay" hidden role="status" aria-live="polite">
-    <p class="rollback-msg">Health check failed. Previous build preserved in .old.</p>
-    <button class="btn btn-primary" id="rollback-btn" type="button">Roll back from .old</button>
-  </div>
   <script>
     (function() {{
       try {{
@@ -94,12 +88,18 @@ def build_site(out_dir: pathlib.Path) -> None:
         if (saved === 'light' || saved === 'dark') {{
           document.documentElement.setAttribute('data-theme', saved);
         }}
+        var params = new URLSearchParams(window.location.search);
+        var qLang = params.get('lang');
+        var lang = (qLang === 'fa' || qLang === 'en') ? qLang : (localStorage.getItem('updater-lang') || 'en');
+        if (lang !== 'fa' && lang !== 'en') lang = 'en';
+        document.documentElement.setAttribute('lang', lang);
+        document.documentElement.setAttribute('dir', lang === 'fa' ? 'rtl' : 'ltr');
       }} catch (e) {{}}
     }})();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root,
     [data-theme="dark"] {{
@@ -151,6 +151,117 @@ def build_site(out_dir: pathlib.Path) -> None:
       --term-ink: #F4F4F5;
       --term-muted: #9BA3B0;
       --term-prompt: #60A5FA;
+    }}
+
+    [dir="rtl"] {{
+      --font-display: "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+      --font-body: "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+    }}
+    [dir="rtl"] .brand,
+    [dir="rtl"] .hero h1,
+    [dir="rtl"] .section h2 {{
+      letter-spacing: 0;
+    }}
+    [dir="rtl"] .hero h1 {{
+      line-height: 1.3;
+      max-width: 17ch;
+      font-weight: 800;
+    }}
+    [dir="rtl"] .section h2 {{
+      line-height: 1.32;
+      font-weight: 700;
+    }}
+    [dir="rtl"] .ledger-row h3,
+    [dir="rtl"] .spec-heading,
+    [dir="rtl"] .rig-title {{
+      font-weight: 700;
+    }}
+    [dir="rtl"] .hero-copy,
+    [dir="rtl"] .section-lead,
+    [dir="rtl"] .ledger-row p {{
+      font-weight: 400;
+      line-height: 1.8;
+    }}
+    [dir="rtl"] .btn,
+    [dir="rtl"] .rig-btn,
+    [dir="rtl"] .lang-toggle,
+    [dir="rtl"] .theme-toggle,
+    [dir="rtl"] .term-copy,
+    [dir="rtl"] .install-tab.active,
+    [dir="rtl"] .preset-btn.active {{
+      font-weight: 600;
+    }}
+    [dir="rtl"] .nav a,
+    [dir="rtl"] .install-tab,
+    [dir="rtl"] .preset-btn,
+    [dir="rtl"] .field label,
+    [dir="rtl"] .readout-label,
+    [dir="rtl"] .step-item.active,
+    [dir="rtl"] .step-item.ok,
+    [dir="rtl"] .step-item.fault {{
+      font-weight: 500;
+    }}
+    [dir="rtl"] .install-note,
+    [dir="rtl"] .footer,
+    [dir="rtl"] .meta-strip {{
+      font-weight: 300;
+    }}
+    [dir="rtl"] .spec-desc,
+    [dir="rtl"] .step-item {{
+      font-weight: 400;
+    }}
+    [dir="rtl"] .term-box,
+    [dir="rtl"] .schematic,
+    [dir="rtl"] code,
+    [dir="rtl"] .field input[type="text"],
+    [dir="rtl"] .readout-value,
+    [dir="rtl"] .spec-file {{
+      direction: ltr;
+      unicode-bidi: isolate;
+    }}
+    [dir="rtl"] .rig-status {{
+      border-left: 1px solid var(--rule);
+      border-inline-start: 3px solid var(--cobalt);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 400;
+    }}
+    [dir="rtl"] .inline-trigger {{
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+    }}
+    [dir="rtl"] .rollback-msg {{
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 300;
+    }}
+    [dir="rtl"] .svg-title {{
+      font-family: var(--font-body);
+      font-weight: 700;
+    }}
+    [dir="rtl"] #svg-rb-t {{
+      font-family: var(--font-body);
+      font-weight: 400;
+    }}
+    [dir="rtl"] .rig-status.idle {{ border-color: var(--cobalt); }}
+    [dir="rtl"] .rig-status.state-ok {{ border-color: var(--verified); }}
+    [dir="rtl"] .rig-status.state-fault {{ border-color: var(--fault); }}
+    [dir="rtl"] .meta-strip strong {{
+      margin-right: 0;
+      margin-inline-end: 6px;
+      font-weight: 700;
+    }}
+    [dir="rtl"] .rig-hand-arrow {{
+      left: auto;
+      right: calc(100% + 4px);
+      transform: scaleX(-1);
+    }}
+    @media (min-width: 961px) and (max-width: 1360px) {{
+      [dir="rtl"] .rig {{
+        margin-right: 0;
+        margin-left: 68px;
+      }}
     }}
 
     * {{ box-sizing: border-box; }}
@@ -211,6 +322,14 @@ def build_site(out_dir: pathlib.Path) -> None:
       order: 2;
     }}
     .nav a:hover {{ color: var(--ink); }}
+    .topbar-actions {{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      order: 3;
+      flex: 0 0 auto;
+    }}
+    .lang-toggle,
     .theme-toggle {{
       padding: 6px 12px;
       border: 1px solid var(--rule);
@@ -220,8 +339,9 @@ def build_site(out_dir: pathlib.Path) -> None:
       font-size: 13px;
       font-weight: 500;
       cursor: pointer;
-      order: 3;
+      white-space: nowrap;
     }}
+    .lang-toggle:hover,
     .theme-toggle:hover {{ border-color: var(--cobalt); color: var(--cobalt); }}
 
     /* Semantic headline highlights */
@@ -1004,7 +1124,7 @@ def build_site(out_dir: pathlib.Path) -> None:
         padding-top: 4px;
       }}
       .brand {{ order: 1; padding-bottom: 12px; }}
-      .theme-toggle {{ order: 2; justify-self: end; margin-bottom: 12px; }}
+      .topbar-actions {{ order: 2; justify-self: end; margin-bottom: 12px; }}
       .nav {{
         order: 3;
         grid-column: 1 / -1;
@@ -1108,12 +1228,15 @@ def build_site(out_dir: pathlib.Path) -> None:
   <header class="topbar">
     <div class="wrap topbar-inner">
       <a class="brand" href="#">cross-platform-updater</a>
-      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch color theme">Light mode</button>
+      <div class="topbar-actions">
+        <button class="lang-toggle" id="lang-toggle" type="button" aria-label="Switch language">فارسی</button>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch color theme">Light mode</button>
+      </div>
       <nav class="nav" aria-label="Primary">
-        <a href="#how-it-works">How it works</a>
-        <a class="nav-desktop-only" href="#guarantees">Guarantees</a>
-        <a class="nav-desktop-only" href="#semver-bench">SemVer bench</a>
-        <a href="#install">Install</a>
+        <a href="#how-it-works" data-i18n="nav_how">How it works</a>
+        <a class="nav-desktop-only" href="#guarantees" data-i18n="nav_guarantees">Guarantees</a>
+        <a class="nav-desktop-only" href="#semver-bench" data-i18n="nav_bench">SemVer bench</a>
+        <a href="#install" data-i18n="nav_install">Install</a>
         <a href="{REPO_URL}" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
@@ -1123,46 +1246,46 @@ def build_site(out_dir: pathlib.Path) -> None:
     <section class="hero" id="how-it-works">
       <div class="wrap hero-grid">
         <div>
-          <h1>Updates that <span class="hl-verify">verify</span> before they parse, and <span class="hl-rollback">roll back</span> when they <span class="glitch hl-crash" id="hero-crash" data-text="crash">crash</span>.</h1>
-          <p class="hero-copy">
+          <h1><span id="h1-a">Updates that </span><span class="hl-verify" id="h1-verify">verify</span><span id="h1-b"> before they parse, and </span><span class="hl-rollback" id="h1-rollback">roll back</span><span id="h1-c"> when they </span><span class="glitch hl-crash" id="hero-crash" data-text="crash">crash</span><span id="h1-d">.</span></h1>
+          <p class="hero-copy" data-i18n="hero_copy">
             An Agent Skill that teaches your coding agent to build a secure, cross-platform binary self-updater for desktop and CLI apps in any language, without touching your UI.
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#install">Install skill</a>
-            <a class="btn btn-outline" href="{REPO_URL}/blob/main/skills/cross-platform-updater/SKILL.md" target="_blank" rel="noopener">Read SKILL.md</a>
+            <a class="btn btn-primary" href="#install" data-i18n="cta_install">Install skill</a>
+            <a class="btn btn-outline" href="{REPO_URL}/blob/main/skills/cross-platform-updater/SKILL.md" target="_blank" rel="noopener" data-i18n="cta_read">Read SKILL.md</a>
           </div>
           <div class="meta-strip">
-            <span><strong>Version</strong>v{html.escape(version)}</span>
-            <span><strong>License</strong>{html.escape(license_name)}</span>
-            <span><strong>Targets</strong>Windows, macOS, Linux</span>
+            <span><strong data-i18n="meta_version">Version</strong>v{html.escape(version)}</span>
+            <span><strong data-i18n="meta_license">License</strong>{html.escape(license_name)}</span>
+            <span><strong data-i18n="meta_targets">Targets</strong><span data-i18n="meta_targets_val">Windows, macOS, Linux</span></span>
           </div>
         </div>
 
         <div class="rig" aria-label="Interactive two-program update simulator">
           <div class="rig-head">
-            <div class="rig-title">Two-program update sequence</div>
+            <div class="rig-title" data-i18n="rig_title">Two-program update sequence</div>
             <div class="rig-controls">
-              <button class="rig-btn" id="btn-healthy" type="button">Run healthy update</button>
-              <button class="rig-btn" id="btn-crash" type="button">Simulate crash</button>
+              <button class="rig-btn" id="btn-healthy" type="button" data-i18n="btn_healthy">Run healthy update</button>
+              <button class="rig-btn" id="btn-crash" type="button" data-i18n="btn_crash">Simulate crash</button>
             </div>
           </div>
 
           <div class="schematic-wrap">
           <svg class="schematic" viewBox="0 0 560 156" role="img" aria-label="Diagram connecting GitHub Releases, Main App, Standalone Updater, and backup slot">
             <rect id="n-gh" class="node-rect" x="8" y="34" width="112" height="72" rx="2"/>
-            <text class="svg-title" x="64" y="65" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600">GitHub Releases</text>
+            <text class="svg-title" id="svg-gh-t" x="64" y="65" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600">GitHub Releases</text>
             <text class="svg-sub" x="64" y="83" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10">archive + .sig</text>
 
             <rect id="n-app" class="node-rect" x="164" y="34" width="112" height="72" rx="2"/>
-            <text class="svg-title" x="220" y="65" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600">Main App</text>
+            <text class="svg-title" id="svg-app-t" x="220" y="65" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600">Main App</text>
             <text class="svg-sub" x="220" y="83" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10">Program 1</text>
 
             <rect id="n-upd" class="node-rect" x="320" y="34" width="112" height="72" rx="2"/>
-            <text class="svg-title" x="376" y="65" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600">Updater</text>
+            <text class="svg-title" id="svg-upd-t" x="376" y="65" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600">Updater</text>
             <text class="svg-sub" x="376" y="83" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10">Program 2</text>
 
             <rect id="n-bak" class="node-rect" x="462" y="34" width="90" height="72" rx="2"/>
-            <text class="svg-title" x="507" y="65" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600">Backup</text>
+            <text class="svg-title" id="svg-bak-t" x="507" y="65" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="12" font-weight="600">Backup</text>
             <text class="svg-sub" x="507" y="83" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10">.old slot</text>
 
             <line id="w-1" class="wire" x1="120" y1="70" x2="164" y2="70"/>
@@ -1174,16 +1297,16 @@ def build_site(out_dir: pathlib.Path) -> None:
             <text class="svg-sub" x="142" y="61" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9">HTTPS</text>
             <text class="svg-sub" x="298" y="49" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9">stdin</text>
             <text class="svg-sub" x="298" y="99" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9">PING</text>
-            <text class="svg-sub" x="364" y="148" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9">auto-rollback path on crash</text>
+            <text class="svg-sub" id="svg-rb-t" x="364" y="148" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9">auto-rollback path on crash</text>
           </svg>
           </div>
 
           <ol class="steps" id="sim-steps">
-            <li class="step-item" data-step="0"><span class="step-num">1</span><span>Verify Ed25519 signature before parsing SHA256SUMS.txt</span></li>
-            <li class="step-item" data-step="1"><span class="step-num">2</span><span>Stream archive in 64 KB chunks with inline SHA-256 check</span></li>
-            <li class="step-item" data-step="2"><span class="step-num">3</span><span>Send 128-bit exit token over --token-stdin (never CLI argv)</span></li>
-            <li class="step-item" data-step="3"><span class="step-num">4</span><span>Replace binary atomically while keeping .old backup intact</span></li>
-            <li class="step-item" data-step="4"><span class="step-num">5</span><span>Require IPC PONG and 1.5s survival within a 10s window</span></li>
+            <li class="step-item" data-step="0"><span class="step-num">1</span><span data-i18n="step_0">Verify Ed25519 signature before parsing SHA256SUMS.txt</span></li>
+            <li class="step-item" data-step="1"><span class="step-num">2</span><span data-i18n="step_1">Stream archive in 64 KB chunks with inline SHA-256 check</span></li>
+            <li class="step-item" data-step="2"><span class="step-num">3</span><span data-i18n="step_2">Send 128-bit exit token over --token-stdin (never CLI argv)</span></li>
+            <li class="step-item" data-step="3"><span class="step-num">4</span><span data-i18n="step_3">Replace binary atomically while keeping .old backup intact</span></li>
+            <li class="step-item" data-step="4"><span class="step-num">5</span><span data-i18n="step_4">Require IPC PONG and 1.5s survival within a 10s window</span></li>
           </ol>
 
           <div class="rig-status idle" id="rig-status">
@@ -1215,30 +1338,30 @@ def build_site(out_dir: pathlib.Path) -> None:
     <section class="section" id="guarantees">
       <div class="wrap ledger-grid">
         <div class="ledger-intro">
-          <h2>Built for systems engineers, executed by your coding agent.</h2>
-          <p class="section-lead">Every invariant applies identically to the main application and the standalone updater, with unit tests covering both binaries.</p>
+          <h2 data-i18n="guar_title">Built for systems engineers, executed by your coding agent.</h2>
+          <p class="section-lead" data-i18n="guar_lead">Every invariant applies identically to the main application and the standalone updater, with unit tests covering both binaries.</p>
         </div>
 
         <div class="ledger-list">
           <div class="ledger-row">
-            <h3>Verify before parse</h3>
-            <p>Checks the Ed25519 signature in <code>SHA256SUMS.txt.sig</code> against a compiled public key before reading checksums, enforcing <code>128 B</code>, <code>1 MB</code>, <code>4 MB</code>, and <code>max_asset_mb</code> streaming caps.</p>
+            <h3 data-i18n="g1_t">Verify before parse</h3>
+            <p data-i18n-html="g1_p">Checks the Ed25519 signature in <code>SHA256SUMS.txt.sig</code> against a compiled public key before reading checksums, enforcing <code>128 B</code>, <code>1 MB</code>, <code>4 MB</code>, and <code>max_asset_mb</code> streaming caps.</p>
           </div>
           <div class="ledger-row">
-            <h3>Zero secrets in argv</h3>
-            <p>Passes the per-process 128-bit exit token through piped <code>--token-stdin</code> instead of command-line arguments, paired with a Windows Named Pipe (<code>SY/BA/IU</code> SDDL), <code>0600</code> Unix socket, or loopback TCP.</p>
+            <h3 data-i18n="g2_t">Zero secrets in argv</h3>
+            <p data-i18n-html="g2_p">Passes the per-process 128-bit exit token through piped <code>--token-stdin</code> instead of command-line arguments, paired with a Windows Named Pipe (<code>SY/BA/IU</code> SDDL), <code>0600</code> Unix socket, or loopback TCP.</p>
           </div>
           <div class="ledger-row">
-            <h3>Deterministic channels</h3>
-            <p>Pre-releases follow <code>vX.Y.Z-test.N</code> so testing never burns official numbers. If the first 100 releases contain no official build, <code>/releases/latest</code> is appended for both discovery and the rollback floor.</p>
+            <h3 data-i18n="g3_t">Deterministic channels</h3>
+            <p data-i18n-html="g3_p">Pre-releases follow <code>vX.Y.Z-test.N</code> so testing never burns official numbers. If the first 100 releases contain no official build, <code>/releases/latest</code> is appended for both discovery and the rollback floor.</p>
           </div>
           <div class="ledger-row">
-            <h3>Compiled rollback floor</h3>
-            <p>Stores <code>lock_rollback</code> and <code>min_rollback_version</code> in both binaries with zero disk lock files. Full 5-tuple ordering prevents an official lock from leaking onto earlier pre-releases of the same version.</p>
+            <h3 data-i18n="g4_t">Compiled rollback floor</h3>
+            <p data-i18n-html="g4_p">Stores <code>lock_rollback</code> and <code>min_rollback_version</code> in both binaries with zero disk lock files. Full 5-tuple ordering prevents an official lock from leaking onto earlier pre-releases of the same version.</p>
           </div>
           <div class="ledger-row">
-            <h3>Read-only first turn</h3>
-            <p>On the first turn the agent edits no files. It inspects your repository read-only, explains the architecture in your language, asks nine project-specific questions, and waits for confirmation.</p>
+            <h3 data-i18n="g5_t">Read-only first turn</h3>
+            <p data-i18n="g5_p">On the first turn the agent edits no files. It inspects your repository read-only, explains the architecture in your language, asks nine project-specific questions, and waits for confirmation.</p>
           </div>
         </div>
       </div>
@@ -1248,55 +1371,55 @@ def build_site(out_dir: pathlib.Path) -> None:
       <div class="wrap">
         <div class="bench-head">
           <div>
-            <h2>SemVer 2.0 and rollback bench</h2>
-            <p class="section-lead">Test the exact four-rule decision matrix and 5-tuple rollback floor used by both binaries.</p>
+            <h2 data-i18n="bench_title">SemVer 2.0 and rollback bench</h2>
+            <p class="section-lead" data-i18n="bench_lead">Test the exact four-rule decision matrix and 5-tuple rollback floor used by both binaries.</p>
           </div>
           <div class="presets">
-            <button class="preset-btn active" type="button" data-preset="jump">Pre to official jump</button>
-            <button class="preset-btn" type="button" data-preset="both">Both channels available</button>
-            <button class="preset-btn" type="button" data-preset="sha">Pre-release SHA rebuild</button>
-            <button class="preset-btn" type="button" data-preset="nonleak">Official lock non-leakage</button>
+            <button class="preset-btn active" type="button" data-preset="jump" data-i18n="p_jump">Pre to official jump</button>
+            <button class="preset-btn" type="button" data-preset="both" data-i18n="p_both">Both channels available</button>
+            <button class="preset-btn" type="button" data-preset="sha" data-i18n="p_sha">Pre-release SHA rebuild</button>
+            <button class="preset-btn" type="button" data-preset="nonleak" data-i18n="p_nonleak">Official lock non-leakage</button>
           </div>
         </div>
 
         <div class="bench">
           <div class="bench-inputs">
             <div class="field">
-              <label for="s-local">Local version</label>
+              <label for="s-local" data-i18n="f_local">Local version</label>
               <input id="s-local" type="text" value="0.5.1-test.2+aaaa111">
             </div>
             <div class="field">
-              <label for="s-off">Latest official</label>
+              <label for="s-off" data-i18n="f_off">Latest official</label>
               <input id="s-off" type="text" value="0.5.1">
             </div>
             <div class="field">
-              <label for="s-pre">Latest pre-release</label>
+              <label for="s-pre" data-i18n="f_pre">Latest pre-release</label>
               <input id="s-pre" type="text" value="">
             </div>
             <div class="field">
-              <label for="s-min">Compiled min_rollback_version</label>
+              <label for="s-min" data-i18n="f_min">Compiled min_rollback_version</label>
               <input id="s-min" type="text" value="0.5.0">
             </div>
             <div class="field">
-              <label for="s-lock">Official Rollback-Lock stamp</label>
+              <label for="s-lock" data-i18n="f_lock">Official Rollback-Lock stamp</label>
               <input id="s-lock" type="text" value="0.5.1">
             </div>
             <div class="field field-check">
-              <label for="s-locked"><input id="s-locked" type="checkbox"> lock_rollback enabled</label>
+              <label for="s-locked"><input id="s-locked" type="checkbox"> <span data-i18n="f_locked">lock_rollback enabled</span></label>
             </div>
           </div>
 
           <div class="bench-readout">
             <div>
-              <div class="readout-label">Decision result</div>
+              <div class="readout-label" data-i18n="r_decision">Decision result</div>
               <div class="readout-value" id="out-decision"></div>
             </div>
             <div>
-              <div class="readout-label">Local 5-tuple order key</div>
+              <div class="readout-label" data-i18n="r_key">Local 5-tuple order key</div>
               <div class="readout-value" id="out-key"></div>
             </div>
             <div>
-              <div class="readout-label">Effective rollback floor</div>
+              <div class="readout-label" data-i18n="r_floor">Effective rollback floor</div>
               <div class="readout-value" id="out-floor"></div>
             </div>
           </div>
@@ -1306,15 +1429,15 @@ def build_site(out_dir: pathlib.Path) -> None:
 
     <section class="section" id="install">
       <div class="wrap">
-        <h2>Install the skill</h2>
-        <p class="section-lead">Works with the open Agent Skills specification. Pick your tool and copy the command.</p>
+        <h2 data-i18n="install_title">Install the skill</h2>
+        <p class="section-lead" data-i18n="install_lead">Works with the open Agent Skills specification. Pick your tool and copy the command.</p>
 
         <div class="install-tabs" role="tablist" aria-label="Agent installation options">
-          <button class="install-tab active" role="tab" aria-selected="true" data-target="registry: skills.sh" data-cmd-unix="npx skills add sobhanrajabi31/cross-platform-updater-skill" data-note="Installs directly from GitHub on Windows, macOS, and Linux (requires Node.js).">npx skills</button>
-          <button class="install-tab" role="tab" aria-selected="false" data-target=".agents/skills/cross-platform-updater" data-cmd-unix="git clone {REPO_URL}.git && mkdir -p .agents/skills && cp -R cross-platform-updater-skill/skills/cross-platform-updater .agents/skills/" data-cmd-win="git clone {REPO_URL}.git; New-Item -ItemType Directory -Force .agents\\skills | Out-Null; Copy-Item -Recurse -Force cross-platform-updater-skill\\skills\\cross-platform-updater .agents\\skills\\" data-note="Workspace install path for Antigravity. Global path: ~/.gemini/config/skills/cross-platform-updater">Antigravity</button>
-          <button class="install-tab" role="tab" aria-selected="false" data-target=".claude/skills/cross-platform-updater" data-cmd-unix="git clone {REPO_URL}.git && mkdir -p .claude/skills && cp -R cross-platform-updater-skill/skills/cross-platform-updater .claude/skills/" data-cmd-win="git clone {REPO_URL}.git; New-Item -ItemType Directory -Force .claude\\skills | Out-Null; Copy-Item -Recurse -Force cross-platform-updater-skill\\skills\\cross-platform-updater .claude\\skills\\" data-note="Workspace install path for Claude Code. Global path: ~/.claude/skills/cross-platform-updater">Claude Code</button>
-          <button class="install-tab" role="tab" aria-selected="false" data-target=".cursor/skills/cross-platform-updater" data-cmd-unix="git clone {REPO_URL}.git && mkdir -p .cursor/skills && cp -R cross-platform-updater-skill/skills/cross-platform-updater .cursor/skills/" data-cmd-win="git clone {REPO_URL}.git; New-Item -ItemType Directory -Force .cursor\\skills | Out-Null; Copy-Item -Recurse -Force cross-platform-updater-skill\\skills\\cross-platform-updater .cursor\\skills\\" data-note="Workspace install path for Cursor. Global path: ~/.cursor/skills/cross-platform-updater">Cursor</button>
-          <button class="install-tab" role="tab" aria-selected="false" data-target="~/.agents/skills/cross-platform-updater" data-cmd-unix="git clone {REPO_URL}.git && mkdir -p ~/.agents/skills && cp -R cross-platform-updater-skill/skills/cross-platform-updater ~/.agents/skills/" data-cmd-win='git clone {REPO_URL}.git; New-Item -ItemType Directory -Force "$HOME\\.agents\\skills" | Out-Null; Copy-Item -Recurse -Force cross-platform-updater-skill\\skills\\cross-platform-updater "$HOME\\.agents\\skills\\"' data-note="Global open-spec install path for Codex and compatible CLI agents.">Codex</button>
+          <button class="install-tab active" role="tab" aria-selected="true" data-key="npx" data-target="registry: skills.sh" data-cmd-unix="npx skills add sobhanrajabi31/cross-platform-updater-skill" data-note="Installs directly from GitHub on Windows, macOS, and Linux (requires Node.js)." data-note-fa="مستقیماً از گیت‌هاب روی ویندوز، مک و لینوکس نصب می‌شود (نیازمند Node.js).">npx skills</button>
+          <button class="install-tab" role="tab" aria-selected="false" data-key="agy" data-target=".agents/skills/cross-platform-updater" data-cmd-unix="git clone {REPO_URL}.git && mkdir -p .agents/skills && cp -R cross-platform-updater-skill/skills/cross-platform-updater .agents/skills/" data-cmd-win="git clone {REPO_URL}.git; New-Item -ItemType Directory -Force .agents\\skills | Out-Null; Copy-Item -Recurse -Force cross-platform-updater-skill\\skills\\cross-platform-updater .agents\\skills\\" data-note="Workspace install path for Antigravity. Global path: ~/.gemini/config/skills/cross-platform-updater" data-note-fa="مسیر نصب پروژه برای Antigravity. مسیر سراسری: ~/.gemini/config/skills/cross-platform-updater">Antigravity</button>
+          <button class="install-tab" role="tab" aria-selected="false" data-key="claude" data-target=".claude/skills/cross-platform-updater" data-cmd-unix="git clone {REPO_URL}.git && mkdir -p .claude/skills && cp -R cross-platform-updater-skill/skills/cross-platform-updater .claude/skills/" data-cmd-win="git clone {REPO_URL}.git; New-Item -ItemType Directory -Force .claude\\skills | Out-Null; Copy-Item -Recurse -Force cross-platform-updater-skill\\skills\\cross-platform-updater .claude\\skills\\" data-note="Workspace install path for Claude Code. Global path: ~/.claude/skills/cross-platform-updater" data-note-fa="مسیر نصب پروژه برای Claude Code. مسیر سراسری: ~/.claude/skills/cross-platform-updater">Claude Code</button>
+          <button class="install-tab" role="tab" aria-selected="false" data-key="cursor" data-target=".cursor/skills/cross-platform-updater" data-cmd-unix="git clone {REPO_URL}.git && mkdir -p .cursor/skills && cp -R cross-platform-updater-skill/skills/cross-platform-updater .cursor/skills/" data-cmd-win="git clone {REPO_URL}.git; New-Item -ItemType Directory -Force .cursor\\skills | Out-Null; Copy-Item -Recurse -Force cross-platform-updater-skill\\skills\\cross-platform-updater .cursor\\skills\\" data-note="Workspace install path for Cursor. Global path: ~/.cursor/skills/cross-platform-updater" data-note-fa="مسیر نصب پروژه برای Cursor. مسیر سراسری: ~/.cursor/skills/cross-platform-updater">Cursor</button>
+          <button class="install-tab" role="tab" aria-selected="false" data-key="codex" data-target="~/.agents/skills/cross-platform-updater" data-cmd-unix="git clone {REPO_URL}.git && mkdir -p ~/.agents/skills && cp -R cross-platform-updater-skill/skills/cross-platform-updater ~/.agents/skills/" data-cmd-win='git clone {REPO_URL}.git; New-Item -ItemType Directory -Force "$HOME\\.agents\\skills" | Out-Null; Copy-Item -Recurse -Force cross-platform-updater-skill\\skills\\cross-platform-updater "$HOME\\.agents\\skills\\"' data-note="Global open-spec install path for Codex and compatible CLI agents." data-note-fa="مسیر نصب سراسری برای Codex و ابزارهای سازگار با استاندارد باز.">Codex</button>
         </div>
         <div class="term-box">
           <div class="term-head">
@@ -1334,7 +1457,7 @@ def build_site(out_dir: pathlib.Path) -> None:
         </div>
         <p class="install-note" id="install-note">Installs directly from GitHub on Windows, macOS, and Linux (requires Node.js).</p>
 
-        <h3 class="spec-heading">Specification files on GitHub</h3>
+        <h3 class="spec-heading" data-i18n="spec_heading">Specification files on GitHub</h3>
         <div class="spec-table">
           {spec_rows_html}
         </div>
@@ -1344,13 +1467,13 @@ def build_site(out_dir: pathlib.Path) -> None:
 
   <footer class="footer">
     <div class="wrap footer-inner">
-      <span>Copyright 2026 {html.escape(author)}</span>
+      <span data-i18n="footer_copy">Copyright 2026 {html.escape(author)}</span>
       <div class="footer-links">
-        <a href="{REPO_URL}/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0 License</a>
+        <a href="{REPO_URL}/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="ft_lic">Apache-2.0 License</a>
         <a href="{REPO_URL}/blob/main/NOTICE" target="_blank" rel="noopener">NOTICE</a>
-        <a href="{REPO_URL}/blob/main/SECURITY.md" target="_blank" rel="noopener">Security Policy</a>
-        <a href="{REPO_URL}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contributing</a>
-        <a href="{REPO_URL}" target="_blank" rel="noopener">GitHub Repository</a>
+        <a href="{REPO_URL}/blob/main/SECURITY.md" target="_blank" rel="noopener" data-i18n="ft_sec">Security Policy</a>
+        <a href="{REPO_URL}/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" data-i18n="ft_con">Contributing</a>
+        <a href="{REPO_URL}" target="_blank" rel="noopener" data-i18n="ft_repo">GitHub Repository</a>
       </div>
     </div>
   </footer>
@@ -1359,16 +1482,201 @@ def build_site(out_dir: pathlib.Path) -> None:
   <div class="crash-meter" id="crash-meter" aria-hidden="true"></div>
   <canvas class="crash-canvas" id="crash-canvas" aria-hidden="true"></canvas>
   <div class="rollback-overlay" id="rollback-overlay" hidden role="status" aria-live="polite">
-    <p class="rollback-msg">Health check failed. Previous build preserved in .old.</p>
-    <button class="btn btn-primary" id="rollback-btn" type="button">Roll back from .old</button>
+    <p class="rollback-msg" data-i18n="rb_msg">Health check failed. Previous build preserved in .old.</p>
+    <button class="btn btn-primary" id="rollback-btn" type="button" data-i18n="rb_btn">Roll back from .old</button>
   </div>
   <script>
-    // Theme switcher (defaults to dark, persists in localStorage)
+    // Theme & language switchers (defaults: dark, EN unless ?lang=fa or saved)
     const themeToggle = document.getElementById('theme-toggle');
+    const langToggle = document.getElementById('lang-toggle');
     let onThemeChanged = null;
+    let onLangChanged = null;
+    let currentLang = document.documentElement.getAttribute('lang') === 'fa' ? 'fa' : 'en';
+    let lastSimState = null;
+
+    const I18N = {{
+      en: {{
+        page_title: 'Cross-Platform Updater Skill',
+        nav_how: 'How it works',
+        nav_guarantees: 'Guarantees',
+        nav_bench: 'SemVer bench',
+        nav_install: 'Install',
+        lang_btn: 'فارسی',
+        theme_light: 'Light mode',
+        theme_dark: 'Dark mode',
+        h1_a: 'Updates that ', h1_verify: 'verify', h1_b: ' before they parse, and ', h1_rollback: 'roll back', h1_c: ' when they ', h1_crash: 'crash', h1_d: '.',
+        hero_copy: 'An Agent Skill that teaches your coding agent to build a secure, cross-platform binary self-updater for desktop and CLI apps in any language, without touching your UI.',
+        cta_install: 'Install skill',
+        cta_read: 'Read SKILL.md',
+        meta_version: 'Version',
+        meta_license: 'License',
+        meta_targets: 'Targets',
+        meta_targets_val: 'Windows, macOS, Linux',
+        rig_title: 'Two-program update sequence',
+        btn_healthy: 'Run healthy update',
+        btn_crash: 'Simulate crash',
+        svg_gh: 'GitHub Releases',
+        svg_app: 'Main App',
+        svg_upd: 'Updater',
+        svg_bak: 'Backup',
+        svg_rb: 'auto-rollback path on crash',
+        step_0: 'Verify Ed25519 signature before parsing SHA256SUMS.txt',
+        step_1: 'Stream archive in 64 KB chunks with inline SHA-256 check',
+        step_2: 'Send 128-bit exit token over --token-stdin (never CLI argv)',
+        step_3: 'Replace binary atomically while keeping .old backup intact',
+        step_4: 'Require IPC PONG and 1.5s survival within a 10s window',
+        idle_prompt: 'Interactive demo: press <button class="inline-trigger" type="button" data-run="healthy">Run healthy update</button> or <button class="inline-trigger fault" type="button" data-run="crash">Simulate crash</button> to step through the handoff.',
+        sim_msgs: [
+          'Verifying Ed25519 signature of SHA256SUMS.txt.sig before parsing checksums.',
+          'Streaming release archive in 64 KB chunks with inline SHA-256 verification.',
+          'Passing 128-bit exit token over --token-stdin. Main App flushes and exits.',
+          'Atomic binary swap complete. Previous healthy binary preserved in .old slot.',
+          'IPC PING/PONG succeeded and process stayed alive for 1.5s. Update verified.',
+          'Health check failed before 1.5s PONG. Killed bad build, restored .old, kept version.txt unchanged.'
+        ],
+        guar_title: 'Built for systems engineers, executed by your coding agent.',
+        guar_lead: 'Every invariant applies identically to the main application and the standalone updater, with unit tests covering both binaries.',
+        g1_t: 'Verify before parse',
+        g1_p: 'Checks the Ed25519 signature in <code>SHA256SUMS.txt.sig</code> against a compiled public key before reading checksums, enforcing <code>128 B</code>, <code>1 MB</code>, <code>4 MB</code>, and <code>max_asset_mb</code> streaming caps.',
+        g2_t: 'Zero secrets in argv',
+        g2_p: 'Passes the per-process 128-bit exit token through piped <code>--token-stdin</code> instead of command-line arguments, paired with a Windows Named Pipe (<code>SY/BA/IU</code> SDDL), <code>0600</code> Unix socket, or loopback TCP.',
+        g3_t: 'Deterministic channels',
+        g3_p: 'Pre-releases follow <code>vX.Y.Z-test.N</code> so testing never burns official numbers. If the first 100 releases contain no official build, <code>/releases/latest</code> is appended for both discovery and the rollback floor.',
+        g4_t: 'Compiled rollback floor',
+        g4_p: 'Stores <code>lock_rollback</code> and <code>min_rollback_version</code> in both binaries with zero disk lock files. Full 5-tuple ordering prevents an official lock from leaking onto earlier pre-releases of the same version.',
+        g5_t: 'Read-only first turn',
+        g5_p: 'On the first turn the agent edits no files. It inspects your repository read-only, explains the architecture in your language, asks nine project-specific questions, and waits for confirmation.',
+        bench_title: 'SemVer 2.0 and rollback bench',
+        bench_lead: 'Test the exact four-rule decision matrix and 5-tuple rollback floor used by both binaries.',
+        p_jump: 'Pre to official jump',
+        p_both: 'Both channels available',
+        p_sha: 'Pre-release SHA rebuild',
+        p_nonleak: 'Official lock non-leakage',
+        f_local: 'Local version',
+        f_off: 'Latest official',
+        f_pre: 'Latest pre-release',
+        f_min: 'Compiled min_rollback_version',
+        f_lock: 'Official Rollback-Lock stamp',
+        f_locked: 'lock_rollback enabled',
+        r_decision: 'Decision result',
+        r_key: 'Local 5-tuple order key',
+        r_floor: 'Effective rollback floor',
+        install_title: 'Install the skill',
+        install_lead: 'Works with the open Agent Skills specification. Pick your tool and copy the command.',
+        copy_btn: 'Copy command',
+        copied_btn: 'Copied',
+        select_btn: 'Select command',
+        spec_heading: 'Specification files on GitHub',
+        footer_copy: 'Copyright 2026 {html.escape(author)}',
+        ft_lic: 'Apache-2.0 License',
+        ft_sec: 'Security Policy',
+        ft_con: 'Contributing',
+        ft_repo: 'GitHub Repository',
+        rb_msg: 'Health check failed. Previous build preserved in .old.',
+        rb_btn: 'Roll back from .old',
+        spec_descs: {{
+          'SKILL.md': 'Core workflow, read-only Phase 0 discovery gate, and invariant checklist',
+          'references/architecture-and-ipc.md': 'Main App, Standalone Updater, --token-stdin, IPC options, and health-check rollback',
+          'references/security-and-signing.md': 'HTTPS allowlist, redirect checks, Ed25519 verify-before-parse, size and path caps',
+          'references/version-engine-and-rollback.md': 'Release discovery, ETag cache, SemVer 2.0 rules, and 5-tuple rollback floor',
+          'references/platform-mechanics.md': 'Unix noexec safety, Windows copy and Defender retries, PID-reuse exit wait',
+          'references/ci-release-automation.md': 'Archive signing, late macOS re-signing, and post-publish pre-release cleanup'
+        }}
+      }},
+      fa: {{
+        page_title: 'اسکیل آپدیتر کراس‌پلتفرم',
+        nav_how: 'نحوه کار',
+        nav_guarantees: 'تضمین‌ها',
+        nav_bench: 'آزمایشگاه SemVer',
+        nav_install: 'نصب',
+        lang_btn: 'EN',
+        theme_light: 'حالت روشن',
+        theme_dark: 'حالت تاریک',
+        h1_a: 'آپدیت‌هایی که قبل از اجرا ', h1_verify: 'احراز اصالت', h1_b: ' می‌شوند و ', h1_rollback: 'به حالت قبل بازمی‌گردند', h1_c: ' در صورت ', h1_crash: 'کرش', h1_d: '.',
+        hero_copy: 'یک Agent Skill که به دستیار کدنویسی شما یاد می‌دهد یک آپدیتر خودکار امن و کراس‌پلتفرم برای اپلیکیشن‌های دسکتاپ و CLI در هر زبانی بسازد، بدون دست زدن به رابط کاربری.',
+        cta_install: 'نصب اسکیل',
+        cta_read: 'مطالعه SKILL.md',
+        meta_version: 'نسخه',
+        meta_license: 'لایسنس',
+        meta_targets: 'پلتفرم‌ها',
+        meta_targets_val: 'ویندوز، مک، لینوکس',
+        rig_title: 'چرخه‌ی آپدیت دوبرنامه‌ای',
+        btn_healthy: 'اجرای آپدیت سالم',
+        btn_crash: 'شبیه‌سازی کرش',
+        svg_gh: 'گیت‌هاب ریلیز',
+        svg_app: 'اپ اصلی',
+        svg_upd: 'آپدیتر',
+        svg_bak: 'پشتیبان',
+        svg_rb: 'مسیر بازگشت خودکار هنگام کرش',
+        step_0: 'بررسی امضای Ed25519 پیش از خواندن SHA256SUMS.txt',
+        step_1: 'دانلود استریم در تکه‌های ۶۴KB همراه با بررسی SHA-256',
+        step_2: 'ارسال توکن ۱۲۸بیتی از طریق --token-stdin (هرگز در argv)',
+        step_3: 'جایگزینی اتمیک باینری با حفظ نسخه پشتیبان .old',
+        step_4: 'نیاز به پاسخ IPC PONG و بقای ۱.۵ ثانیه در بازه ۱۰ ثانیه',
+        idle_prompt: 'دموی تعاملی: روی <button class="inline-trigger" type="button" data-run="healthy">اجرای آپدیت سالم</button> یا <button class="inline-trigger fault" type="button" data-run="crash">شبیه‌سازی کرش</button> کلیک کنید.',
+        sim_msgs: [
+          'در حال بررسی امضای Ed25519 فایل SHA256SUMS.txt.sig پیش از پارس چک‌سام‌ها.',
+          'در حال دانلود استریم آرشیو در تکه‌های ۶۴KB همراه با بررسی آنلاین SHA-256.',
+          'ارسال توکن خروج ۱۲۸بیتی از طریق --token-stdin؛ اپ اصلی ذخیره و بسته می‌شود.',
+          'جایگزینی اتمیک انجام شد. نسخه سالم قبلی در جایگاه .old محفوظ است.',
+          'پاسخ IPC PING/PONG موفق بود و برنامه ۱.۵ ثانیه پایدار ماند. آپدیت تایید شد.',
+          'بررسی سلامت پیش از ۱.۵ ثانیه شکست خورد. نسخه خراب متوقف و .old بازگردانی شد.'
+        ],
+        guar_title: 'ساخته‌شده برای مهندسی سیستم، اجراشده توسط دستیار شما.',
+        guar_lead: 'تمام اصول امنیتی به‌صورت یکسان در برنامه اصلی و آپدیتر مستقل پیاده و در هر دو باینری تست واحد می‌شوند.',
+        g1_t: 'احراز اصالت قبل از خواندن',
+        g1_p: 'امضای Ed25519 فایل <code>SHA256SUMS.txt.sig</code> را قبل از خواندن چک‌سام‌ها با کلید عمومی کامپایل‌شده بررسی می‌کند و سقف‌های <code>128 B</code>، <code>1 MB</code>، <code>4 MB</code> و <code>max_asset_mb</code> را اعمال می‌کند.',
+        g2_t: 'صفر اطلاعات حساس در argv',
+        g2_p: 'توکن ۱۲۸بیتی خروج را به‌جای آرگومان خط فرمان از طریق پایپ <code>--token-stdin</code> منتقل می‌کند و با Named Pipe ویندوز (<code>SY/BA/IU</code> SDDL)، سوکت <code>0600</code> یونیکس یا TCP محلی هماهنگ می‌شود.',
+        g3_t: 'کانال‌های قطعی SemVer',
+        g3_p: 'پیش‌انتشارها از الگوی <code>vX.Y.Z-test.N</code> پیروی می‌کنند تا شماره‌های رسمی نسوزند. اگر در ۱۰۰ ریلیز اول نسخه رسمی نباشد، <code>/releases/latest</code> هم برای کشف و هم برای کف rollback اضافه می‌شود.',
+        g4_t: 'کف Rollback کامپایل‌شده',
+        g4_p: 'مقادیر <code>lock_rollback</code> و <code>min_rollback_version</code> داخل هر دو باینری کامپایل می‌شوند (بدون فایل قفل روی دیسک). تاپل ۵تایی مانع نشت قفل نسخه رسمی به پیش‌انتشارهای همان نسخه می‌شود.',
+        g5_t: 'نوبت اول فقط‌خواندنی',
+        g5_p: 'دستیار در نوبت اول هیچ فایلی را تغییر نمی‌دهد؛ مخزن را می‌خواند، معماری را به زبان شما توضیح می‌دهد، ۹ سؤال تخصصی می‌پرسد و منتظر تایید می‌ماند.',
+        bench_title: 'آزمایشگاه SemVer 2.0 و قفل Rollback',
+        bench_lead: 'ماتریس تصمیم ۴قانونی و کف rollback مبتنی بر تاپل ۵تایی را که در هر دو باینری استفاده می‌شود امتحان کنید.',
+        p_jump: 'پرش از پیش‌انتشار به رسمی',
+        p_both: 'وجود هر دو کانال',
+        p_sha: 'بیلد مجدد با SHA جدید',
+        p_nonleak: 'عدم نشت قفل رسمی',
+        f_local: 'نسخه نصب‌شده',
+        f_off: 'آخرین نسخه رسمی',
+        f_pre: 'آخرین پیش‌انتشار',
+        f_min: 'مقدار کامپایل‌شده min_rollback_version',
+        f_lock: 'برچسب Rollback-Lock نسخه رسمی',
+        f_locked: 'فعال بودن lock_rollback',
+        r_decision: 'نتیجه تصمیم',
+        r_key: 'کلید مرتب‌سازی ۵تایی',
+        r_floor: 'کف موثر Rollback',
+        install_title: 'نصب اسکیل',
+        install_lead: 'سازگار با استاندارد باز Agent Skills. ابزار خود را انتخاب و دستور را کپی کنید.',
+        copy_btn: 'کپی دستور',
+        copied_btn: 'کپی شد',
+        select_btn: 'انتخاب متن',
+        spec_heading: 'فایل‌های مستندات در گیت‌هاب',
+        footer_copy: 'حق نشر ۲۰۲۶ {html.escape(author)}',
+        ft_lic: 'لایسنس Apache-2.0',
+        ft_sec: 'سیاست امنیتی',
+        ft_con: 'مشارکت',
+        ft_repo: 'مخزن گیت‌هاب',
+        rb_msg: 'بررسی سلامت ناموفق بود. نسخه سالم قبلی در .old حفظ شده است.',
+        rb_btn: 'بازگردانی از .old',
+        spec_descs: {{
+          'SKILL.md': 'روند اصلی، پروتکل فقط‌خواندنی فاز ۰ و چک‌لیست اصول امنیتی',
+          'references/architecture-and-ipc.md': 'اپ اصلی، آپدیتر مستقل، --token-stdin، گزینه‌های IPC و بازگشت خودکار',
+          'references/security-and-signing.md': 'فهرست مجاز دامنه‌ها، بررسی ریدایرکت، Ed25519 قبل از پارس و سقف حجم',
+          'references/version-engine-and-rollback.md': 'کشف ریلیزها، کش ETag، قوانین SemVer 2.0 و کف rollback ۵تایی',
+          'references/platform-mechanics.md': 'ایمنی noexec یونیکس، retryهای Defender ویندوز و انتظار ایمن PID',
+          'references/ci-release-automation.md': 'امضای آرشیوها، امضای مجدد macOS و پاک‌سازی امن پیش‌انتشارها'
+        }}
+      }}
+    }};
+
     function syncThemeLabel() {{
       const cur = document.documentElement.getAttribute('data-theme') || 'dark';
-      themeToggle.textContent = cur === 'dark' ? 'Light mode' : 'Dark mode';
+      const dict = I18N[currentLang];
+      themeToggle.textContent = cur === 'dark' ? dict.theme_light : dict.theme_dark;
     }}
     themeToggle.addEventListener('click', () => {{
       const cur = document.documentElement.getAttribute('data-theme') || 'dark';
@@ -1417,14 +1725,15 @@ def build_site(out_dir: pathlib.Path) -> None:
       btnHealthy.classList.toggle('active', !isCrash);
       btnCrash.classList.toggle('fault-active', isCrash);
 
+      const msgs = I18N[currentLang].sim_msgs;
       const frames = [
-        {{ step: 0, stepClass: 'active', active: ['n-gh', 'w-1', 'n-app'], ok: [], fault: [], msg: 'Verifying Ed25519 signature of SHA256SUMS.txt.sig before parsing checksums.' }},
-        {{ step: 1, stepClass: 'active', active: ['w-1', 'n-app'], ok: ['n-gh'], fault: [], msg: 'Streaming release archive in 64 KB chunks with inline SHA-256 verification.' }},
-        {{ step: 2, stepClass: 'active', active: ['n-app', 'w-2', 'n-upd'], ok: ['n-gh'], fault: [], msg: 'Passing 128-bit exit token over --token-stdin. Main App flushes and exits.' }},
-        {{ step: 3, stepClass: 'active', active: ['n-upd', 'w-4', 'n-bak'], ok: ['n-gh'], fault: [], msg: 'Atomic binary swap complete. Previous healthy binary preserved in .old slot.' }},
+        {{ step: 0, stepClass: 'active', active: ['n-gh', 'w-1', 'n-app'], ok: [], fault: [], msg: msgs[0] }},
+        {{ step: 1, stepClass: 'active', active: ['w-1', 'n-app'], ok: ['n-gh'], fault: [], msg: msgs[1] }},
+        {{ step: 2, stepClass: 'active', active: ['n-app', 'w-2', 'n-upd'], ok: ['n-gh'], fault: [], msg: msgs[2] }},
+        {{ step: 3, stepClass: 'active', active: ['n-upd', 'w-4', 'n-bak'], ok: ['n-gh'], fault: [], msg: msgs[3] }},
         isCrash
-          ? {{ step: 4, stepClass: 'fault', active: [], ok: ['n-bak'], fault: ['n-upd', 'w-3', 'n-app', 'w-rb'], msg: 'Health check failed before 1.5s PONG. Killed bad build, restored .old, kept version.txt unchanged.' }}
-          : {{ step: 4, stepClass: 'ok', active: [], ok: ['n-gh', 'n-app', 'n-upd', 'n-bak', 'w-3'], fault: [], msg: 'IPC PING/PONG succeeded and process stayed alive for 1.5s. Update verified.' }}
+          ? {{ step: 4, stepClass: 'fault', active: [], ok: ['n-bak'], fault: ['n-upd', 'w-3', 'n-app', 'w-rb'], msg: msgs[5] }}
+          : {{ step: 4, stepClass: 'ok', active: [], ok: ['n-gh', 'n-app', 'n-upd', 'n-bak', 'w-3'], fault: [], msg: msgs[4] }}
       ];
 
       if (reducedMotion) {{
@@ -1448,11 +1757,14 @@ def build_site(out_dir: pathlib.Path) -> None:
       }}, 850);
     }}
 
+    function bindInlineTriggers() {{
+      document.querySelectorAll('[data-run]').forEach(el => {{
+        el.addEventListener('click', () => runSequence(el.dataset.run === 'crash'));
+      }});
+    }}
     btnHealthy.addEventListener('click', () => runSequence(false));
     btnCrash.addEventListener('click', () => runSequence(true));
-    document.querySelectorAll('[data-run]').forEach(el => {{
-      el.addEventListener('click', () => runSequence(el.dataset.run === 'crash'));
-    }});
+    bindInlineTriggers();
 
     // Install switcher with automatic OS detection (macOS/Linux POSIX & Windows PowerShell)
     const tabs = document.querySelectorAll('.install-tab');
@@ -1475,8 +1787,8 @@ def build_site(out_dir: pathlib.Path) -> None:
       cmdEl.textContent = useWin ? activeTab.dataset.cmdWin : activeTab.dataset.cmdUnix;
       promptEl.textContent = useWin ? 'PS>' : '$';
       targetEl.textContent = activeTab.dataset.target;
-      noteEl.textContent = activeTab.dataset.note;
-      copyBtn.textContent = 'Copy command';
+      noteEl.textContent = currentLang === 'fa' ? (activeTab.dataset.noteFa || activeTab.dataset.note) : activeTab.dataset.note;
+      copyBtn.textContent = I18N[currentLang].copy_btn;
     }}
 
     tabs.forEach(tab => tab.addEventListener('click', () => {{
@@ -1492,13 +1804,67 @@ def build_site(out_dir: pathlib.Path) -> None:
     }}));
     renderInstallCommand();
     copyBtn.addEventListener('click', async () => {{
+      const dict = I18N[currentLang];
       try {{
         await navigator.clipboard.writeText(cmdEl.textContent);
-        copyBtn.textContent = 'Copied';
-        setTimeout(() => copyBtn.textContent = 'Copy command', 1400);
+        copyBtn.textContent = dict.copied_btn;
+        setTimeout(() => copyBtn.textContent = I18N[currentLang].copy_btn, 1400);
       }} catch {{
-        copyBtn.textContent = 'Select command';
+        copyBtn.textContent = dict.select_btn;
       }}
+    }});
+
+    function applyLanguage(lang) {{
+      currentLang = lang === 'fa' ? 'fa' : 'en';
+      document.documentElement.setAttribute('lang', currentLang);
+      document.documentElement.setAttribute('dir', currentLang === 'fa' ? 'rtl' : 'ltr');
+      try {{ localStorage.setItem('updater-lang', currentLang); }} catch (e) {{}}
+      const dict = I18N[currentLang];
+      document.title = dict.page_title;
+      langToggle.textContent = dict.lang_btn;
+      syncThemeLabel();
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {{
+        const key = el.dataset.i18n;
+        if (dict[key] !== undefined) el.textContent = dict[key];
+      }});
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {{
+        const key = el.dataset.i18nHtml;
+        if (dict[key] !== undefined) el.innerHTML = dict[key];
+      }});
+
+      document.getElementById('h1-a').textContent = dict.h1_a;
+      document.getElementById('h1-verify').textContent = dict.h1_verify;
+      document.getElementById('h1-b').textContent = dict.h1_b;
+      document.getElementById('h1-rollback').textContent = dict.h1_rollback;
+      document.getElementById('h1-c').textContent = dict.h1_c;
+      heroCrash.textContent = dict.h1_crash;
+      heroCrash.dataset.text = dict.h1_crash;
+      document.getElementById('h1-d').textContent = dict.h1_d;
+
+      document.getElementById('svg-gh-t').textContent = dict.svg_gh;
+      document.getElementById('svg-app-t').textContent = dict.svg_app;
+      document.getElementById('svg-upd-t').textContent = dict.svg_upd;
+      document.getElementById('svg-bak-t').textContent = dict.svg_bak;
+      document.getElementById('svg-rb-t').textContent = dict.svg_rb;
+
+      if (statusEl.classList.contains('idle')) {{
+        statusTextEl.innerHTML = dict.idle_prompt;
+        bindInlineTriggers();
+      }}
+      document.querySelectorAll('.spec-row').forEach(row => {{
+        const file = row.querySelector('.spec-file');
+        const desc = row.querySelector('.spec-desc');
+        if (file && desc && dict.spec_descs[file.textContent.trim()]) {{
+          desc.textContent = dict.spec_descs[file.textContent.trim()];
+        }}
+      }});
+      renderInstallCommand();
+      if (onLangChanged) onLangChanged();
+    }}
+
+    langToggle.addEventListener('click', () => {{
+      applyLanguage(currentLang === 'fa' ? 'en' : 'fa');
     }});
 
     // SemVer 2.0 & rollback floor bench
@@ -1690,6 +2056,7 @@ def build_site(out_dir: pathlib.Path) -> None:
         const cs = getComputedStyle(word);
         const text = word.textContent;
         octx.font = `${{cs.fontStyle}} ${{cs.fontWeight}} ${{cs.fontSize}} ${{cs.fontFamily}}`;
+        if ('direction' in octx) octx.direction = document.documentElement.getAttribute('dir') || 'ltr';
         if ('letterSpacing' in octx && cs.letterSpacing && cs.letterSpacing !== 'normal') {{
           octx.letterSpacing = cs.letterSpacing;
         }}
@@ -2789,6 +3156,10 @@ def build_site(out_dir: pathlib.Path) -> None:
         cFault = rootCs.getPropertyValue('--fault').trim() || '#F43F5E';
         if (mode === 'idle') sampleGlyph();
       }};
+      onLangChanged = () => {{
+        if (mode === 'idle') sampleGlyph();
+      }};
+      applyLanguage(currentLang);
 
       if (document.fonts && document.fonts.ready) {{
         document.fonts.ready.then(() => sampleGlyph());
